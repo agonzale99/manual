@@ -2,8 +2,6 @@
 
 DB="${XDG_DATA_HOME:-$HOME/.local/share}/manual/manual.tsv"
 
-echo "$DB"
-
 show_help() {
     echo "Usage: manual [OPTION | PROGRAM]"
     echo ""
@@ -13,13 +11,19 @@ show_help() {
     echo "  -h    Show help"
 }
 
+add_manual() {
+	echo "$1"
+	echo "$2"
+}
+
 case "$1" in
     -l)
         echo "Listing manuals"
         ;;
     -a)
         echo "Adding manual"
-        ;;
+        add_manual $2 $3
+	;;
     -r)
         echo "Removing manual"
         ;;
@@ -30,3 +34,6 @@ case "$1" in
         echo "Opening manual: $1"
         ;;
 esac
+
+
+
