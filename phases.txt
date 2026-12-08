@@ -1,6 +1,6 @@
 
 1. Create executable bash script -> DONE
-2. Implement argument parsing
+2. Implement argument parsing -> DONE
 3. Initialize de database automatically
 4. Implement list_manuals
 5. Implement add_manual
@@ -8,5 +8,5 @@
 7. Implement remove_manual
 8. Validate arguments and prevent duplicates
 9. Add Fish autocompletion
-10. Version teh project with git
+10. Version teh project with git -> DONE
 
