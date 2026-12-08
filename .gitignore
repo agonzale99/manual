@@ -1,0 +1,7 @@
+# Temporary files
+*.tmp
+*.swp
+*~
+
+# Local database
+manuals.tsv
