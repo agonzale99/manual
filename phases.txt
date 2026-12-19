@@ -1,7 +1,7 @@
 
 1. Create executable bash script -> DONE
 2. Implement argument parsing -> DONE
-3. Initialize de database automatically
+3. Initialize de database automatically -> DONE
 4. Implement list_manuals
 5. Implement add_manual
 6. Implement open_manual
