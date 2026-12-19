@@ -3,6 +3,7 @@
 readonly DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/manual/"
 readonly DB="$DATA_DIR/manual.tsv"
 
+# Show help function
 show_help() {
     echo "Usage: manual [OPTION | PROGRAM]"
     echo ""
@@ -38,19 +39,119 @@ init_db () {
 		error "Database is not readeble or writable"
 }
 
+# Function that finds the manual of the given word
+find_manual () {
+	local target="$1"
+
+	MANUAL_TARGET="$target" awk -F '\t' '
+		BEGIN {
+			found = 0
+			target=ENVIRON["MANUAL_TARGET"]
+		}
+
+		$1 == target {
+			print $2
+			found = 1
+			exit
+		}
+		END {
+			if (!found)
+				exit 1
+		}
+	' "$DB"
+}
+
+# List Manuals with a little of format
+list_manuals() {
+	awk -F '\t' '
+		BEGIN {
+			width = length("NAME")
+		}
+		{
+			names[NR] = $1
+			locations[NR] = $2
+
+			if (length($1) > width)
+				width = length($1)
+		}
+		END {
+			if (NR == 0) { 
+				printf "No manuals registered."
+				exit
+			}
+
+			printf "%-*s  %s\n", width, "NAME", "LOCATION"
+
+			for (i = 1; i <= width; i++)
+				printf "-"
+
+			printf "  -----------------------------------------\n"
+
+			for (i = 1; i <= NR; i++)
+				printf "%-*s  %s\n", width, names[i], locations[i]
+		}
+	' "$DB" || error "Cannot read database"
+}
+
 add_manual() {
-	echo "$1"
-	echo "$2"
+	local name="$1"
+	local location="$2"
+	local status
+
+	# validate input
+	[[ -n "$name" && -n "$location" ]] ||
+		error "Name and location cannot be empty"
+
+	[[ "$name" != -* ]] ||
+		error "Name cannot start with hyphen"
+
+	if [[ "$name" == *$'\t'* || "$name" == *$'\n'* ||
+		"$location" == *$'\t'* || "$location" == *$'\n'* ]]; then
+		error "Tabs and newlines are not allowed"
+	fi
+
+	# check for duplicates
+	if find_manual "$name" > /dev/null; then
+		error "Manual '$name' already exist"
+	fi
+
+	# Process location
+	case "$location" in
+		http://*|https://*)
+			;;
+		*)
+			[[ -f "$location" ]] || 
+				error "File '$location' does not exist'"
+
+			location=$(realpath --"$location") ||
+				error "Cannot resolve file path"
+			;;
+	esac
+
+	# Validate the resolved path
+	if [[ "$location" == *$'\t'* || "$location" == *$'\n'* ]]; then
+		error "Resolved path contains invalid characters"
+	fi	
+
+	# Register manual
+	printf '%s\t%s\n' "$name" "$location" >> "$DB" ||
+		error "Cannot write to database"
+
+	printf "Manual '%s' added succesfully. \n" "$name"
+	
+
 }
 
 case "$1" in
     -l)
+	echo "listing manuals"
 	init_db
-        echo "Listing manuals"
+	list_manuals
         ;;
     -a)
         echo "Adding manual"
-        add_manual $2 $3
+        init_db
+	add_manual $2 $3
 	;;
     -r)
         echo "Removing manual"
