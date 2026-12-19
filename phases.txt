@@ -4,8 +4,8 @@
 3. Initialize de database automatically -> DONE
 4. Implement list_manuals -> DONE
 5. Implement add_manual -> DONE
-6. Implement open_manual
-7. Implement remove_manual
+6. Implement open_manual 
+7. Implement remove_manual -> DONE
 8. Validate arguments and prevent duplicates
 9. Add Fish autocompletion
 10. Version teh project with git -> DONE

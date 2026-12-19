@@ -93,6 +93,45 @@ list_manuals() {
 	' "$DB" || error "Cannot read database"
 }
 
+# Remove a manual
+remove_manual() {
+	local name="$1"
+	local status=0
+	local tmp
+
+	# Check if th emanual exist
+	if ! find_manual "$name" > /dev/null; then
+		error "Manual '$name' not found"
+	fi
+
+	# Create a temporary file
+	tmp=$(mktemp "$DATA_DIR/.manual.XXX") ||
+		error "Cannot create temporary file"
+
+	# Filter the database
+	if ! MANUAL_TARGET="$name" awk -F '\t' '
+		BEGIN {
+			target = ENVIRON["MANUAL_TARGET"]
+		}
+		
+		$1 != target
+	' "$DB" > "$tmp"; then
+	
+	rm -f -- "$tmp"
+	error "Cannot filter database"
+	fi
+	
+	# Replace the original database
+	if ! mv -fT -- "$tmp" "$DB"; then
+		rm -f -- "$tmp"
+		error "Cannot update database"
+	fi
+
+	printf "Manual '%s' removed succesfully. \n" "$name"
+
+}
+
+# Adds a manual
 add_manual() {
 	local name="$1"
 	local location="$2"
@@ -155,7 +194,9 @@ case "$1" in
 	;;
     -r)
         echo "Removing manual"
-        ;;
+        init_db
+	remove_manual $2
+	;;
     -h|--help|"")
         show_help
         ;;
