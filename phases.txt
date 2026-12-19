@@ -6,6 +6,6 @@
 5. Implement add_manual -> DONE
 6. Implement open_manual -> DONE 
 7. Implement remove_manual -> DONE
-8. Validate arguments and prevent duplicates
-9. Add Fish autocompletion
+8. Validate arguments and prevent duplicates -> DONE
+9. Add Fish autocompletion -> NOT DONE
 10. Version teh project with git -> DONE
