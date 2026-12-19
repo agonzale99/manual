@@ -162,7 +162,7 @@ add_manual() {
 			[[ -f "$location" ]] || 
 				error "File '$location' does not exist'"
 
-			location=$(realpath --"$location") ||
+			location=$(realpath -- "$location") ||
 				error "Cannot resolve file path"
 			;;
 	esac
@@ -181,6 +181,38 @@ add_manual() {
 
 }
 
+# Open manual
+open_manual() {
+	local name="$1"
+	local location
+	local status=0
+
+	# Retrieve manual location
+	location=$(find_manual "$name") ||
+		error "Manual '$name' not found"
+
+	case "$location" in 
+		http://*|https://*)
+			command -v firefox > /dev/null ||
+				error "Firefox is not installed or not in the PATH"
+
+			nohup firefox "$location" > /dev/null 2>&1 &
+			;;
+		*)
+			[[ -f "$location" ]] ||
+				error "File '$location' no longer exist"
+			
+			command -v xdg-open > /dev/null ||
+				error "xdg-open is not avaliable"
+
+			nohup xdg-open "$location" > /dev/null 2>&1 &
+			;;
+
+	esac
+
+	printf "Opening manual '$s'.\n" "$name"
+
+}
 case "$1" in
     -l)
 	echo "listing manuals"
@@ -201,7 +233,8 @@ case "$1" in
         show_help
         ;;
     *)
-        echo "Opening manual: $1"
+        init_db
+	open_manual $1
         ;;
 esac
 
